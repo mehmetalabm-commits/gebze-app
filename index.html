@@ -8,114 +8,186 @@
 <title>Gebze - Her Şey Elinin Altında</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#20252b}
-header{background:#087f5b;color:white;padding:22px 18px}
-header h1{margin:0;font-size:25px}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f8;color:#20252b}
+header{background:#087f5b;color:white;padding:24px 18px}
+header h1{margin:0;font-size:27px}
 header p{margin:8px 0 0}
 .search{padding:14px}
-input,textarea,button{font:inherit}
-.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px}
-.container{padding:0 14px 90px}
-h2{font-size:19px}
+input,textarea,select{font:inherit}
+.search input{width:100%;padding:15px;border:1px solid #ddd;border-radius:14px}
+.container{padding:0 14px 100px}
+h2{font-size:20px;margin:20px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;border-radius:14px;padding:17px 12px;box-shadow:0 2px 7px #0001;text-align:center}
-.card .emoji{font-size:30px}
-.card strong{display:block;margin-top:8px}
-.panel{background:white;padding:16px;border-radius:14px;margin-top:14px}
-button{border:0;background:#087f5b;color:white;border-radius:10px;padding:12px;width:100%;font-weight:bold}
-textarea,input[type=text]{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 4px;border-top:1px solid #ddd}
-nav button{background:white;color:#444;width:auto;padding:8px;font-size:12px}
-.item{background:white;border-radius:12px;padding:14px;margin:10px 0}
-.small{color:#666;font-size:13px}
+.card{background:white;border-radius:17px;padding:18px 10px;text-align:center;box-shadow:0 2px 8px #0000000c;cursor:pointer}
+.card .emoji{font-size:32px}
+.card h3{font-size:17px;font-weight:500;margin:8px 0}
+button{border:0;cursor:pointer}
+.primary{background:#087f5b;color:white;padding:14px;border-radius:12px;font-weight:bold}
+.listing{background:white;border-radius:14px;padding:15px;margin-bottom:12px}
+.listing h3{margin:5px 0}
+.listing p{color:#555;white-space:pre-wrap}
+.price{color:#087f5b;font-weight:bold;font-size:18px}
+.small{color:#777;font-size:13px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 4px;border-top:1px solid #ddd}
+.bottom button{background:white;font-size:13px}
+.bottom span{display:block;font-size:20px;margin-bottom:4px}
+#formArea{display:none;background:white;padding:18px;border-radius:16px;margin:12px 0}
+#formArea input,#formArea textarea,#formArea select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px}
+#formArea textarea{min-height:90px}
+#formArea button{margin-top:8px}
+.empty{text-align:center;color:#777;padding:25px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>📍 GEBZE</h1>
 <p>Gebze ile her şey elinin altında</p>
 </header>
 
 <div class="search">
-<input id="search" placeholder="Gebze'de ne arıyorsun?" oninput="searchItems()">
+<input id="search" placeholder="Gebze'de ne arıyorsun?" oninput="render()">
 </div>
 
 <div class="container">
-<section id="home">
 <h2>Hızlı erişim</h2>
 <div class="grid">
-<div class="card" onclick="show('jobs')"><div class="emoji">💼</div><strong>İş İlanları</strong></div>
-<div class="card" onclick="show('business')"><div class="emoji">🏪</div><strong>İşletmeler</strong></div>
-<div class="card" onclick="show('market')"><div class="emoji">🛒</div><strong>Alışveriş</strong></div>
-<div class="card" onclick="show('second')"><div class="emoji">♻️</div><strong>İkinci El</strong></div>
-<div class="card" onclick="show('events')"><div class="emoji">🎉</div><strong>Etkinlikler</strong></div>
-<div class="card" onclick="show('news')"><div class="emoji">📰</div><strong>Gebze Haber</strong></div>
-<div class="card" onclick="show('services')"><div class="emoji">🔧</div><strong>Hizmetler</strong></div>
-<div class="card" onclick="show('transport')"><div class="emoji">🚌</div><strong>Ulaşım</strong></div>
-</div>
-<div class="panel">
-<h2>📣 İlanını yayınla</h2>
-<p>Gebze'de ilanını paylaş.</p>
-<button onclick="show('add')">İlan oluştur</button>
-</div>
-</section>
-
-<section id="jobs" hidden>
-<h2>💼 İş İlanları</h2>
-<div id="jobList"></div>
-</section>
-<section id="business" hidden><h2>🏪 İşletmeler</h2><p>Gebze esnafı ve işletmeleri burada.</p></section>
-<section id="market" hidden><h2>🛒 Alışveriş</h2><p>Gebze'deki ürün ve fırsatlar.</p></section>
-<section id="second" hidden><h2>♻️ İkinci El</h2><p>Al, sat, değerlendir.</p></section>
-<section id="events" hidden><h2>🎉 Etkinlikler</h2><p>Gebze'deki etkinlikleri keşfet.</p></section>
-<section id="news" hidden><h2>📰 Gebze Haber</h2><p>Yerel haberler ve duyurular.</p></section>
-<section id="services" hidden><h2>🔧 Hizmetler</h2><p>Usta, tamir, bakım ve hizmet ilanları.</p></section>
-<section id="transport" hidden><h2>🚌 Ulaşım</h2><p>Ulaşım bilgileri ve duyurular.</p></section>
-
-<section id="add" hidden>
-<h2>İlan oluştur</h2>
-<div class="panel">
-<input type="text" id="title" placeholder="İlan başlığı">
-<textarea id="desc" placeholder="İlan açıklaması"></textarea>
-<button onclick="addPost()">İlanı kaydet</button>
-</div>
-</section>
-<section id="posts" hidden><h2>Paylaşımlar</h2><div id="postList"></div></section>
+<div class="card" onclick="filterCategory('İş İlanları')"><div class="emoji">💼</div><h3>İş İlanları</h3></div>
+<div class="card" onclick="filterCategory('İşletmeler')"><div class="emoji">🏪</div><h3>İşletmeler</h3></div>
+<div class="card" onclick="filterCategory('Alışveriş')"><div class="emoji">🛒</div><h3>Alışveriş</h3></div>
+<div class="card" onclick="filterCategory('İkinci El')"><div class="emoji">♻️</div><h3>İkinci El</h3></div>
+<div class="card" onclick="filterCategory('Etkinlikler')"><div class="emoji">🎉</div><h3>Etkinlikler</h3></div>
+<div class="card" onclick="filterCategory('Gebze Haber')"><div class="emoji">📰</div><h3>Gebze Haber</h3></div>
+<div class="card" onclick="filterCategory('Hizmetler')"><div class="emoji">🔧</div><h3>Hizmetler</h3></div>
+<div class="card" onclick="filterCategory('Ulaşım')"><div class="emoji">🚌</div><h3>Ulaşım</h3></div>
 </div>
 
-<nav>
-<button onclick="show('home')">🏠 Ana Sayfa</button>
-<button onclick="show('jobs')">💼 İş</button>
-<button onclick="show('posts')">📋 İlanlar</button>
-<button onclick="show('add')">➕ Paylaş</button>
+<h2 id="listTitle">Son ilanlar</h2>
+
+<div id="formArea">
+<h2>Yeni ilan oluştur</h2>
+<input id="title" placeholder="İlan başlığı" maxlength="80">
+<select id="category">
+<option>İş İlanları</option>
+<option>İşletmeler</option>
+<option>Alışveriş</option>
+<option>İkinci El</option>
+<option>Etkinlikler</option>
+<option>Gebze Haber</option>
+<option>Hizmetler</option>
+<option>Ulaşım</option>
+</select>
+<textarea id="description" placeholder="İlan açıklaması"></textarea>
+<input id="price" placeholder="Fiyat (TL - isteğe bağlı)" type="number">
+<input id="phone" placeholder="Telefon numarası" type="tel">
+<button class="primary" onclick="addListing()">İlanı yayınla</button>
+<button onclick="closeForm()" style="padding:13px;background:#eee;border-radius:10px">Vazgeç</button>
+</div>
+
+<div id="listings"></div>
+</div>
+
+<nav class="bottom">
+<button onclick="showHome()"><span>🏠</span>Ana Sayfa</button>
+<button onclick="filterCategory('İş İlanları')"><span>💼</span>İş</button>
+<button onclick="showAll()"><span>📋</span>İlanlar</button>
+<button onclick="openForm()"><span>➕</span>Paylaş</button>
 </nav>
 
 <script>
-const sections=['home','jobs','business','market','second','events','news','services','transport','add','posts'];
-function show(id){
-sections.forEach(s=>document.getElementById(s).hidden=s!==id);
+let data=JSON.parse(localStorage.getItem("gebzeListings")||"[]");
+let activeCategory="";
+function save(){localStorage.setItem("gebzeListings",JSON.stringify(data))}
+function render(){
+let q=document.getElementById("search").value.toLocaleLowerCase("tr");
+let filtered=data.filter(x=>
+(!activeCategory||x.category===activeCategory)&&
+(x.title.toLocaleLowerCase("tr").includes(q)||
+x.description.toLocaleLowerCase("tr").includes(q)||
+x.category.toLocaleLowerCase("tr").includes(q)
+));
+let box=document.getElementById("listings");
+box.innerHTML="";
+if(filtered.length===0){
+box.innerHTML='<div class="empty">Henüz ilan yok. İlk ilanı sen ekle!</div>';
+return;
 }
-function getPosts(){return JSON.parse(localStorage.getItem('gebzePosts')||'[]')}
-function addPost(){
-let t=document.getElementById('title').value.trim();
-let d=document.getElementById('desc').value.trim();
-if(!t||!d){alert('Başlık ve açıklama yaz.');return}
-let p=getPosts();p.unshift({title:t,desc:d,date:new Date().toLocaleDateString('tr-TR')});
-localStorage.setItem('gebzePosts',JSON.stringify(p));
-document.getElementById('title').value='';
-document.getElementById('desc').value='';
-renderPosts();show('posts');
+filtered.slice().reverse().forEach(x=>{
+let el=document.createElement("div");
+el.className="listing";
+let safeTitle=document.createElement("h3");
+safeTitle.textContent=x.title;
+let category=document.createElement("div");
+category.className="small";
+category.textContent="📌 "+x.category;
+let desc=document.createElement("p");
+desc.textContent=x.description;
+el.append(category,safeTitle,desc);
+if(x.price){
+let price=document.createElement("div");
+price.className="price";
+price.textContent=Number(x.price).toLocaleString("tr-TR")+" TL";
+el.append(price);
 }
-function renderPosts(){
-let p=getPosts();
-document.getElementById('postList').innerHTML=p.map(x=>`<div class="item"><strong>${safe(x.title)}</strong><p>${safe(x.desc)}</p><div class="small">${x.date}</div></div>`).join('')||'<p>Henüz ilan yok.</p>';
+if(x.phone){
+let phone=document.createElement("p");
+phone.textContent="📞 "+x.phone;
+el.append(phone);
 }
-function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function searchItems(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'':'none');
+let date=document.createElement("div");
+date.className="small";
+date.textContent=x.date;
+el.append(date);
+box.append(el);
+});
 }
-renderPosts();
+function addListing(){
+let title=document.getElementById("title").value.trim();
+let description=document.getElementById("description").value.trim();
+if(!title||!description){alert("Başlık ve açıklama gerekli.");return}
+data.push({
+title,
+description,
+category:document.getElementById("category").value,
+price:document.getElementById("price").value,
+phone:document.getElementById("phone").value,
+date:new Date().toLocaleDateString("tr-TR")
+});
+save();
+document.getElementById("title").value="";
+document.getElementById("description").value="";
+document.getElementById("price").value="";
+document.getElementById("phone").value="";
+closeForm();
+activeCategory="";
+document.getElementById("listTitle").textContent="Son ilanlar";
+render();
+alert("İlan cihazına kaydedildi!");
+}
+function openForm(){
+document.getElementById("formArea").style.display="block";
+document.getElementById("formArea").scrollIntoView({behavior:"smooth"});
+}
+function closeForm(){document.getElementById("formArea").style.display="none"}
+function filterCategory(c){
+activeCategory=c;
+document.getElementById("listTitle").textContent=c;
+render();
+document.getElementById("listTitle").scrollIntoView({behavior:"smooth"});
+}
+function showAll(){
+activeCategory="";
+document.getElementById("listTitle").textContent="Tüm ilanlar";
+render();
+}
+function showHome(){
+activeCategory="";
+document.getElementById("search").value="";
+document.getElementById("listTitle").textContent="Son ilanlar";
+render();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+render();
 </script>
 </body>
 </html>
