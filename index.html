@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<title>Gebze - Her Şey Elinin Altında</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#20252b}
+header{background:#087f5b;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0}
+.search{padding:14px}
+input,textarea,button{font:inherit}
+.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px}
+.container{padding:0 14px 90px}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:14px;padding:17px 12px;box-shadow:0 2px 7px #0001;text-align:center}
+.card .emoji{font-size:30px}
+.card strong{display:block;margin-top:8px}
+.panel{background:white;padding:16px;border-radius:14px;margin-top:14px}
+button{border:0;background:#087f5b;color:white;border-radius:10px;padding:12px;width:100%;font-weight:bold}
+textarea,input[type=text]{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 4px;border-top:1px solid #ddd}
+nav button{background:white;color:#444;width:auto;padding:8px;font-size:12px}
+.item{background:white;border-radius:12px;padding:14px;margin:10px 0}
+.small{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>📍 GEBZE</h1>
+<p>Gebze ile her şey elinin altında</p>
+</header>
+
+<div class="search">
+<input id="search" placeholder="Gebze'de ne arıyorsun?" oninput="searchItems()">
+</div>
+
+<div class="container">
+<section id="home">
+<h2>Hızlı erişim</h2>
+<div class="grid">
+<div class="card" onclick="show('jobs')"><div class="emoji">💼</div><strong>İş İlanları</strong></div>
+<div class="card" onclick="show('business')"><div class="emoji">🏪</div><strong>İşletmeler</strong></div>
+<div class="card" onclick="show('market')"><div class="emoji">🛒</div><strong>Alışveriş</strong></div>
+<div class="card" onclick="show('second')"><div class="emoji">♻️</div><strong>İkinci El</strong></div>
+<div class="card" onclick="show('events')"><div class="emoji">🎉</div><strong>Etkinlikler</strong></div>
+<div class="card" onclick="show('news')"><div class="emoji">📰</div><strong>Gebze Haber</strong></div>
+<div class="card" onclick="show('services')"><div class="emoji">🔧</div><strong>Hizmetler</strong></div>
+<div class="card" onclick="show('transport')"><div class="emoji">🚌</div><strong>Ulaşım</strong></div>
+</div>
+<div class="panel">
+<h2>📣 İlanını yayınla</h2>
+<p>Gebze'de ilanını paylaş.</p>
+<button onclick="show('add')">İlan oluştur</button>
+</div>
+</section>
+
+<section id="jobs" hidden>
+<h2>💼 İş İlanları</h2>
+<div id="jobList"></div>
+</section>
+<section id="business" hidden><h2>🏪 İşletmeler</h2><p>Gebze esnafı ve işletmeleri burada.</p></section>
+<section id="market" hidden><h2>🛒 Alışveriş</h2><p>Gebze'deki ürün ve fırsatlar.</p></section>
+<section id="second" hidden><h2>♻️ İkinci El</h2><p>Al, sat, değerlendir.</p></section>
+<section id="events" hidden><h2>🎉 Etkinlikler</h2><p>Gebze'deki etkinlikleri keşfet.</p></section>
+<section id="news" hidden><h2>📰 Gebze Haber</h2><p>Yerel haberler ve duyurular.</p></section>
+<section id="services" hidden><h2>🔧 Hizmetler</h2><p>Usta, tamir, bakım ve hizmet ilanları.</p></section>
+<section id="transport" hidden><h2>🚌 Ulaşım</h2><p>Ulaşım bilgileri ve duyurular.</p></section>
+
+<section id="add" hidden>
+<h2>İlan oluştur</h2>
+<div class="panel">
+<input type="text" id="title" placeholder="İlan başlığı">
+<textarea id="desc" placeholder="İlan açıklaması"></textarea>
+<button onclick="addPost()">İlanı kaydet</button>
+</div>
+</section>
+<section id="posts" hidden><h2>Paylaşımlar</h2><div id="postList"></div></section>
+</div>
+
+<nav>
+<button onclick="show('home')">🏠 Ana Sayfa</button>
+<button onclick="show('jobs')">💼 İş</button>
+<button onclick="show('posts')">📋 İlanlar</button>
+<button onclick="show('add')">➕ Paylaş</button>
+</nav>
+
+<script>
+const sections=['home','jobs','business','market','second','events','news','services','transport','add','posts'];
+function show(id){
+sections.forEach(s=>document.getElementById(s).hidden=s!==id);
+}
+function getPosts(){return JSON.parse(localStorage.getItem('gebzePosts')||'[]')}
+function addPost(){
+let t=document.getElementById('title').value.trim();
+let d=document.getElementById('desc').value.trim();
+if(!t||!d){alert('Başlık ve açıklama yaz.');return}
+let p=getPosts();p.unshift({title:t,desc:d,date:new Date().toLocaleDateString('tr-TR')});
+localStorage.setItem('gebzePosts',JSON.stringify(p));
+document.getElementById('title').value='';
+document.getElementById('desc').value='';
+renderPosts();show('posts');
+}
+function renderPosts(){
+let p=getPosts();
+document.getElementById('postList').innerHTML=p.map(x=>`<div class="item"><strong>${safe(x.title)}</strong><p>${safe(x.desc)}</p><div class="small">${x.date}</div></div>`).join('')||'<p>Henüz ilan yok.</p>';
+}
+function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function searchItems(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'':'none');
+}
+renderPosts();
+</script>
+</body>
+</html>
