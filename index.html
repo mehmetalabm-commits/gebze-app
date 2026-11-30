@@ -1,61 +1,77 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087f5b">
-<title>Gebze - Her Şey Elinin Altında</title>
+<meta name="theme-color" content="#145c46">
+<title>BÖLGEM - İle her şey elinin altında</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5f8;color:#20252b}
-header{background:#087f5b;color:white;padding:24px 18px}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0}
-.search{padding:14px}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f6;color:#1d2925}
+header{background:linear-gradient(135deg,#145c46,#087f5b);color:white;padding:25px 18px 28px;border-radius:0 0 25px 25px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;background:#ffffff20;border:1px solid #ffffff50;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:25px}
+header h1{margin:0;font-size:28px;letter-spacing:1px}
+header p{margin:7px 0 0;font-size:14px;color:#e1f4eb}
+.region{margin-top:20px;background:#ffffff20;border:1px solid #ffffff40;border-radius:12px;padding:11px 13px;display:inline-block;font-size:14px}
+.search{padding:16px 14px 8px}
+.search input{width:100%;padding:15px;border:1px solid #e0e7e4;border-radius:15px;background:white;box-shadow:0 3px 12px #00000008;font-size:16px}
 input,textarea,select{font:inherit}
-.search input{width:100%;padding:15px;border:1px solid #ddd;border-radius:14px}
 .container{padding:0 14px 100px}
-h2{font-size:20px;margin:20px 0 14px}
+h2{font-size:19px;margin:20px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;border-radius:17px;padding:18px 10px;text-align:center;box-shadow:0 2px 8px #0000000c;cursor:pointer}
-.card .emoji{font-size:32px}
-.card h3{font-size:17px;font-weight:500;margin:8px 0}
+.card{background:white;border-radius:17px;padding:17px 10px;text-align:center;box-shadow:0 3px 12px #00000008;cursor:pointer;border:1px solid #edf1ef;transition:.15s}
+.card:active{transform:scale(.97)}
+.card .emoji{font-size:30px}
+.card h3{font-size:15px;font-weight:600;margin:9px 0 0}
 button{border:0;cursor:pointer}
-.primary{background:#087f5b;color:white;padding:14px;border-radius:12px;font-weight:bold}
-.listing{background:white;border-radius:14px;padding:15px;margin-bottom:12px}
-.listing h3{margin:5px 0}
-.listing p{color:#555;white-space:pre-wrap}
-.price{color:#087f5b;font-weight:bold;font-size:18px}
-.small{color:#777;font-size:13px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 4px;border-top:1px solid #ddd}
-.bottom button{background:white;font-size:13px}
+.primary{background:#087f5b;color:white;padding:14px;border-radius:12px;font-weight:bold;width:100%}
+.listing{background:white;border:1px solid #edf1ef;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 3px 10px #00000006}
+.listing h3{margin:8px 0;font-size:17px}
+.listing p{color:#59645f;white-space:pre-wrap;line-height:1.5}
+.price{color:#087f5b;font-weight:bold;font-size:18px;margin:8px 0}
+.small{color:#7b8580;font-size:13px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffee;backdrop-filter:blur(10px);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e5ebe8;z-index:10}
+.bottom button{background:transparent;font-size:12px;color:#47534d;min-width:60px}
 .bottom span{display:block;font-size:20px;margin-bottom:4px}
-#formArea{display:none;background:white;padding:18px;border-radius:16px;margin:12px 0}
-#formArea input,#formArea textarea,#formArea select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px}
-#formArea textarea{min-height:90px}
+#formArea{display:none;background:white;padding:18px;border:1px solid #e8eeeb;border-radius:17px;margin:12px 0;box-shadow:0 3px 12px #00000008}
+#formArea input,#formArea textarea,#formArea select{width:100%;padding:13px;margin:7px 0;border:1px solid #e0e7e4;border-radius:11px;background:#fff}
+#formArea textarea{min-height:100px}
 #formArea button{margin-top:8px}
-.empty{text-align:center;color:#777;padding:25px}
-#status{padding:8px 14px;font-size:13px;color:#555}
+.empty{text-align:center;color:#7b8580;padding:28px;background:white;border-radius:15px}
+#status{padding:5px 14px;font-size:12px;color:#68746e}
+.section-head{display:flex;align-items:center;justify-content:space-between}
+.tag{background:#e6f3ed;color:#126348;padding:6px 9px;border-radius:20px;font-size:12px}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>📍 GEBZE</h1>
-<p>Gebze ile her şey elinin altında</p>
+<div class="brand">
+<div class="logo">📍</div>
+<div>
+<h1>BÖLGEM</h1>
+<p>İle her şey elinin altında</p>
+</div>
+</div>
+<div class="region">📌 İlk hizmet bölgemiz: <b>Gebze</b></div>
 </header>
 
 <div class="search">
-<input id="search" placeholder="Gebze'de ne arıyorsun?" oninput="render()">
+<input id="search" placeholder="Bölgende ne arıyorsun?" oninput="render()">
 </div>
 
 <div id="status">☁️ İlanlar yükleniyor...</div>
 
 <div class="container">
 
+<div class="section-head">
 <h2>Hızlı erişim</h2>
+<span class="tag">Gebze</span>
+</div>
 
 <div class="grid">
 <div class="card" onclick="filterCategory('İş İlanları')"><div class="emoji">💼</div><h3>İş İlanları</h3></div>
@@ -63,7 +79,7 @@ button{border:0;cursor:pointer}
 <div class="card" onclick="filterCategory('Alışveriş')"><div class="emoji">🛒</div><h3>Alışveriş</h3></div>
 <div class="card" onclick="filterCategory('İkinci El')"><div class="emoji">♻️</div><h3>İkinci El</h3></div>
 <div class="card" onclick="filterCategory('Etkinlikler')"><div class="emoji">🎉</div><h3>Etkinlikler</h3></div>
-<div class="card" onclick="filterCategory('Gebze Haber')"><div class="emoji">📰</div><h3>Gebze Haber</h3></div>
+<div class="card" onclick="filterCategory('Gebze Haber')"><div class="emoji">📰</div><h3>Bölge Haberleri</h3></div>
 <div class="card" onclick="filterCategory('Hizmetler')"><div class="emoji">🔧</div><h3>Hizmetler</h3></div>
 <div class="card" onclick="filterCategory('Ulaşım')"><div class="emoji">🚌</div><h3>Ulaşım</h3></div>
 </div>
@@ -91,7 +107,7 @@ button{border:0;cursor:pointer}
 <input id="phone" placeholder="Telefon numarası" type="tel">
 
 <button class="primary" onclick="addListing()">İlanı yayınla</button>
-<button onclick="closeForm()" style="padding:13px;background:#eee;border-radius:10px">Vazgeç</button>
+<button onclick="closeForm()" style="padding:13px;background:#eef2f0;border-radius:10px;width:100%">Vazgeç</button>
 </div>
 
 <div id="listings"></div>
@@ -111,7 +127,6 @@ import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const SUPABASE_URL = 'https://erxdmhjzgdjnnsyujczt.supabase.co';
-
 const SUPABASE_KEY = 'sb_publishable_1SVGFOzs3oiTaN1e-xNmEg_AqsEds5t';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -164,27 +179,21 @@ function render(){
     el.append(category,title,desc);
 
     if(x.price){
-
       let price = document.createElement('div');
       price.className = 'price';
-
       price.textContent =
         Number(x.price).toLocaleString('tr-TR') + ' TL';
-
       el.append(price);
     }
 
     if(x.contact_phone){
-
       let phone = document.createElement('p');
       phone.textContent = '📞 ' + x.contact_phone;
-
       el.append(phone);
     }
 
     let date = document.createElement('div');
     date.className = 'small';
-
     date.textContent = x.created_at
       ? new Date(x.created_at).toLocaleDateString('tr-TR')
       : '';
@@ -211,7 +220,6 @@ async function loadListings(){
 
   data = listings || [];
 
-  // Eski cihazda kayıtlı ilanları bulup buluta aktarma
   const oldListings = JSON.parse(
     localStorage.getItem('gebzeListings') || '[]'
   );
