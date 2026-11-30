@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f5b">
 <title>Gebze - Her Şey Elinin Altında</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f5f8;color:#20252b}
@@ -36,8 +36,10 @@ button{border:0;cursor:pointer}
 #formArea textarea{min-height:90px}
 #formArea button{margin-top:8px}
 .empty{text-align:center;color:#777;padding:25px}
+#status{padding:8px 14px;font-size:13px;color:#555}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -49,8 +51,12 @@ button{border:0;cursor:pointer}
 <input id="search" placeholder="Gebze'de ne arıyorsun?" oninput="render()">
 </div>
 
+<div id="status">☁️ İlanlar yükleniyor...</div>
+
 <div class="container">
+
 <h2>Hızlı erişim</h2>
+
 <div class="grid">
 <div class="card" onclick="filterCategory('İş İlanları')"><div class="emoji">💼</div><h3>İş İlanları</h3></div>
 <div class="card" onclick="filterCategory('İşletmeler')"><div class="emoji">🏪</div><h3>İşletmeler</h3></div>
@@ -66,7 +72,9 @@ button{border:0;cursor:pointer}
 
 <div id="formArea">
 <h2>Yeni ilan oluştur</h2>
+
 <input id="title" placeholder="İlan başlığı" maxlength="80">
+
 <select id="category">
 <option>İş İlanları</option>
 <option>İşletmeler</option>
@@ -77,14 +85,17 @@ button{border:0;cursor:pointer}
 <option>Hizmetler</option>
 <option>Ulaşım</option>
 </select>
+
 <textarea id="description" placeholder="İlan açıklaması"></textarea>
 <input id="price" placeholder="Fiyat (TL - isteğe bağlı)" type="number">
 <input id="phone" placeholder="Telefon numarası" type="tel">
+
 <button class="primary" onclick="addListing()">İlanı yayınla</button>
 <button onclick="closeForm()" style="padding:13px;background:#eee;border-radius:10px">Vazgeç</button>
 </div>
 
 <div id="listings"></div>
+
 </div>
 
 <nav class="bottom">
@@ -94,100 +105,251 @@ button{border:0;cursor:pointer}
 <button onclick="openForm()"><span>➕</span>Paylaş</button>
 </nav>
 
-<script>
-let data=JSON.parse(localStorage.getItem("gebzeListings")||"[]");
-let activeCategory="";
-function save(){localStorage.setItem("gebzeListings",JSON.stringify(data))}
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://erxdmhjzgdjnnsyujczt.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_1SVGFOzs3oiTaN1e-xNmEg_AqsEds5t';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let data = [];
+let activeCategory = '';
+
+function setStatus(message){
+  document.getElementById('status').textContent = message;
+}
+
 function render(){
-let q=document.getElementById("search").value.toLocaleLowerCase("tr");
-let filtered=data.filter(x=>
-(!activeCategory||x.category===activeCategory)&&
-(x.title.toLocaleLowerCase("tr").includes(q)||
-x.description.toLocaleLowerCase("tr").includes(q)||
-x.category.toLocaleLowerCase("tr").includes(q)
-));
-let box=document.getElementById("listings");
-box.innerHTML="";
-if(filtered.length===0){
-box.innerHTML='<div class="empty">Henüz ilan yok. İlk ilanı sen ekle!</div>';
-return;
+
+  let q = document.getElementById('search')
+    .value.toLocaleLowerCase('tr');
+
+  let filtered = data.filter(x =>
+    (!activeCategory || x.category === activeCategory) &&
+    (
+      (x.title || '').toLocaleLowerCase('tr').includes(q) ||
+      (x.description || '').toLocaleLowerCase('tr').includes(q) ||
+      (x.category || '').toLocaleLowerCase('tr').includes(q)
+    )
+  );
+
+  let box = document.getElementById('listings');
+  box.innerHTML = '';
+
+  if(filtered.length === 0){
+    box.innerHTML =
+      '<div class="empty">Henüz ilan yok. İlk ilanı sen ekle!</div>';
+    return;
+  }
+
+  filtered.forEach(x => {
+
+    let el = document.createElement('div');
+    el.className = 'listing';
+
+    let category = document.createElement('div');
+    category.className = 'small';
+    category.textContent = '📌 ' + x.category;
+
+    let title = document.createElement('h3');
+    title.textContent = x.title;
+
+    let desc = document.createElement('p');
+    desc.textContent = x.description || '';
+
+    el.append(category,title,desc);
+
+    if(x.price){
+
+      let price = document.createElement('div');
+      price.className = 'price';
+
+      price.textContent =
+        Number(x.price).toLocaleString('tr-TR') + ' TL';
+
+      el.append(price);
+    }
+
+    if(x.contact_phone){
+
+      let phone = document.createElement('p');
+      phone.textContent = '📞 ' + x.contact_phone;
+
+      el.append(phone);
+    }
+
+    let date = document.createElement('div');
+    date.className = 'small';
+
+    date.textContent = x.created_at
+      ? new Date(x.created_at).toLocaleDateString('tr-TR')
+      : '';
+
+    el.append(date);
+    box.append(el);
+  });
 }
-filtered.slice().reverse().forEach(x=>{
-let el=document.createElement("div");
-el.className="listing";
-let safeTitle=document.createElement("h3");
-safeTitle.textContent=x.title;
-let category=document.createElement("div");
-category.className="small";
-category.textContent="📌 "+x.category;
-let desc=document.createElement("p");
-desc.textContent=x.description;
-el.append(category,safeTitle,desc);
-if(x.price){
-let price=document.createElement("div");
-price.className="price";
-price.textContent=Number(x.price).toLocaleString("tr-TR")+" TL";
-el.append(price);
+
+async function loadListings(){
+
+  setStatus('☁️ Ortak ilanlar yükleniyor...');
+
+  const { data: listings, error } = await supabase
+    .from('listings')
+    .select('*')
+    .order('created_at', { ascending:false });
+
+  if(error){
+    console.error(error);
+    setStatus('⚠️ İlanlar yüklenemedi: ' + error.message);
+    return;
+  }
+
+  data = listings || [];
+
+  // Eski cihazda kayıtlı ilanları bulup buluta aktarma
+  const oldListings = JSON.parse(
+    localStorage.getItem('gebzeListings') || '[]'
+  );
+
+  if(oldListings.length > 0){
+
+    setStatus('📦 Eski ilanlar buluta aktarılıyor...');
+
+    const transfer = oldListings.map(x => ({
+      category: x.category || 'İkinci El',
+      title: x.title,
+      description: x.description || '',
+      price: x.price ? Number(x.price) : null,
+      contact_phone: x.phone || null
+    }));
+
+    const { error: transferError } = await supabase
+      .from('listings')
+      .insert(transfer);
+
+    if(!transferError){
+
+      localStorage.removeItem('gebzeListings');
+
+      const { data: updatedListings, error: reloadError } = await supabase
+        .from('listings')
+        .select('*')
+        .order('created_at', { ascending:false });
+
+      if(!reloadError){
+        data = updatedListings || [];
+      }
+
+      setStatus('✅ Eski ilanlar da ortak sisteme aktarıldı.');
+
+    } else {
+
+      console.error(transferError);
+      setStatus('⚠️ Eski ilan aktarımı başarısız: ' + transferError.message);
+    }
+
+  } else {
+
+    setStatus('☁️ Ortak ilan sistemi aktif. ' + data.length + ' ilan bulundu.');
+  }
+
+  render();
 }
-if(x.phone){
-let phone=document.createElement("p");
-phone.textContent="📞 "+x.phone;
-el.append(phone);
+
+async function addListing(){
+
+  let title = document.getElementById('title').value.trim();
+  let description = document.getElementById('description').value.trim();
+  let category = document.getElementById('category').value;
+  let price = document.getElementById('price').value;
+  let phone = document.getElementById('phone').value.trim();
+
+  if(!title || !description){
+    alert('Başlık ve açıklama gerekli.');
+    return;
+  }
+
+  setStatus('⏳ İlan buluta gönderiliyor...');
+
+  const newListing = {
+    title,
+    description,
+    category,
+    price: price ? Number(price) : null,
+    contact_phone: phone || null
+  };
+
+  const { error } = await supabase
+    .from('listings')
+    .insert([newListing]);
+
+  if(error){
+    console.error(error);
+    setStatus('❌ İlan kaydedilemedi: ' + error.message);
+    alert('İlan kaydedilemedi. İnternet bağlantısını kontrol et.');
+    return;
+  }
+
+  document.getElementById('title').value = '';
+  document.getElementById('description').value = '';
+  document.getElementById('price').value = '';
+  document.getElementById('phone').value = '';
+
+  closeForm();
+
+  activeCategory = '';
+  document.getElementById('listTitle').textContent = 'Son ilanlar';
+
+  await loadListings();
+
+  alert('✅ İlan internet üzerindeki ortak sisteme yayınlandı!');
 }
-let date=document.createElement("div");
-date.className="small";
-date.textContent=x.date;
-el.append(date);
-box.append(el);
-});
-}
-function addListing(){
-let title=document.getElementById("title").value.trim();
-let description=document.getElementById("description").value.trim();
-if(!title||!description){alert("Başlık ve açıklama gerekli.");return}
-data.push({
-title,
-description,
-category:document.getElementById("category").value,
-price:document.getElementById("price").value,
-phone:document.getElementById("phone").value,
-date:new Date().toLocaleDateString("tr-TR")
-});
-save();
-document.getElementById("title").value="";
-document.getElementById("description").value="";
-document.getElementById("price").value="";
-document.getElementById("phone").value="";
-closeForm();
-activeCategory="";
-document.getElementById("listTitle").textContent="Son ilanlar";
-render();
-alert("İlan cihazına kaydedildi!");
-}
+
 function openForm(){
-document.getElementById("formArea").style.display="block";
-document.getElementById("formArea").scrollIntoView({behavior:"smooth"});
+  document.getElementById('formArea').style.display = 'block';
+  document.getElementById('formArea').scrollIntoView({behavior:'smooth'});
 }
-function closeForm(){document.getElementById("formArea").style.display="none"}
+
+function closeForm(){
+  document.getElementById('formArea').style.display = 'none';
+}
+
 function filterCategory(c){
-activeCategory=c;
-document.getElementById("listTitle").textContent=c;
-render();
-document.getElementById("listTitle").scrollIntoView({behavior:"smooth"});
+  activeCategory = c;
+  document.getElementById('listTitle').textContent = c;
+  render();
+  document.getElementById('listTitle').scrollIntoView({behavior:'smooth'});
 }
+
 function showAll(){
-activeCategory="";
-document.getElementById("listTitle").textContent="Tüm ilanlar";
-render();
+  activeCategory = '';
+  document.getElementById('listTitle').textContent = 'Tüm ilanlar';
+  render();
 }
+
 function showHome(){
-activeCategory="";
-document.getElementById("search").value="";
-document.getElementById("listTitle").textContent="Son ilanlar";
-render();
-window.scrollTo({top:0,behavior:"smooth"});
+  activeCategory = '';
+  document.getElementById('search').value = '';
+  document.getElementById('listTitle').textContent = 'Son ilanlar';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-render();
+
+window.render = render;
+window.addListing = addListing;
+window.openForm = openForm;
+window.closeForm = closeForm;
+window.filterCategory = filterCategory;
+window.showAll = showAll;
+window.showHome = showHome;
+
+loadListings();
+
 </script>
 </body>
 </html>
