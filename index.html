@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -16,6 +15,16 @@ header{background:linear-gradient(135deg,#145c46,#087f5b);color:white;padding:25
 header h1{margin:0;font-size:28px;letter-spacing:1px}
 header p{margin:7px 0 0;font-size:14px;color:#e1f4eb}
 .region{margin-top:20px;background:#ffffff20;border:1px solid #ffffff40;border-radius:12px;padding:11px 13px;display:inline-block;font-size:14px}
+.authBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.authBar button{background:#fff;color:#145c46;padding:10px 13px;border-radius:10px;font-weight:bold}
+#userBadge{font-size:12px;color:#e1f4eb;overflow-wrap:anywhere}
+.authModal{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:18px;align-items:center;justify-content:center}
+.authPanel{background:#fff;width:100%;max-width:440px;border-radius:20px;padding:20px;box-shadow:0 15px 45px #0003;max-height:90vh;overflow:auto}
+.authPanel h2{margin-top:0}
+.authPanel input{width:100%;padding:13px;margin:7px 0;border:1px solid #e0e7e4;border-radius:11px}
+.authPanel button{margin-top:8px}
+.authMessage{font-size:13px;line-height:1.45;margin-top:10px;color:#58645f;overflow-wrap:anywhere}
+.authClose{background:#eef2f0;color:#314039;padding:12px;border-radius:10px;width:100%}
 .search{padding:16px 14px 8px}
 .search input{width:100%;padding:15px;border:1px solid #e0e7e4;border-radius:15px;background:white;box-shadow:0 3px 12px #00000008;font-size:16px}
 input,textarea,select{font:inherit}
@@ -48,7 +57,6 @@ button{border:0;cursor:pointer}
 </head>
 
 <body>
-
 <header>
 <div class="brand">
 <div class="logo">📍</div>
@@ -58,21 +66,23 @@ button{border:0;cursor:pointer}
 </div>
 </div>
 <div class="region">📌 İlk hizmet bölgemiz: <b>Gebze</b></div>
+<div class="authBar">
+<button id="authOpenBtn" onclick="openAuth()">Giriş / Kayıt</button>
+<span id="userBadge">Üye girişi yapılmadı</span>
+<button id="authOutBtn" style="display:none;background:#ffffff30;color:white" onclick="logout()">Çıkış</button>
+</div>
 </header>
 
 <div class="search">
 <input id="search" placeholder="Bölgende ne arıyorsun?" oninput="render()">
 </div>
-
 <div id="status">☁️ İlanlar yükleniyor...</div>
 
 <div class="container">
-
 <div class="section-head">
 <h2>Hızlı erişim</h2>
 <span class="tag">Gebze</span>
 </div>
-
 <div class="grid">
 <div class="card" onclick="filterCategory('İş İlanları')"><div class="emoji">💼</div><h3>İş İlanları</h3></div>
 <div class="card" onclick="filterCategory('İşletmeler')"><div class="emoji">🏪</div><h3>İşletmeler</h3></div>
@@ -85,33 +95,33 @@ button{border:0;cursor:pointer}
 </div>
 
 <h2 id="listTitle">Son ilanlar</h2>
-
 <div id="formArea">
 <h2>Yeni ilan oluştur</h2>
-
 <input id="title" placeholder="İlan başlığı" maxlength="80">
-
 <select id="category">
-<option>İş İlanları</option>
-<option>İşletmeler</option>
-<option>Alışveriş</option>
-<option>İkinci El</option>
-<option>Etkinlikler</option>
-<option>Gebze Haber</option>
-<option>Hizmetler</option>
-<option>Ulaşım</option>
+<option>İş İlanları</option><option>İşletmeler</option><option>Alışveriş</option><option>İkinci El</option><option>Etkinlikler</option><option>Gebze Haber</option><option>Hizmetler</option><option>Ulaşım</option>
 </select>
-
 <textarea id="description" placeholder="İlan açıklaması"></textarea>
 <input id="price" placeholder="Fiyat (TL - isteğe bağlı)" type="number">
 <input id="phone" placeholder="Telefon numarası" type="tel">
-
 <button class="primary" onclick="addListing()">İlanı yayınla</button>
 <button onclick="closeForm()" style="padding:13px;background:#eef2f0;border-radius:10px;width:100%">Vazgeç</button>
 </div>
-
 <div id="listings"></div>
+</div>
 
+<div class="authModal" id="authModal">
+<div class="authPanel">
+<h2 id="authTitle">BÖLGEM'e giriş</h2>
+<div id="authNameWrap" style="display:none"><input id="authName" autocomplete="name" placeholder="Ad Soyad"></div>
+<div id="authNeighborhoodWrap" style="display:none"><input id="authNeighborhood" placeholder="Mahalle (Gebze)"></div>
+<input id="authEmail" type="email" autocomplete="email" placeholder="E-posta">
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" minlength="6">
+<button class="primary" id="authSubmitBtn" onclick="submitAuth()">Giriş yap</button>
+<button class="authClose" id="authModeBtn" onclick="toggleAuthMode()">Yeni hesap oluştur</button>
+<div class="authMessage" id="authMessage"></div>
+<button class="authClose" onclick="closeAuth()">Kapat</button>
+</div>
 </div>
 
 <nav class="bottom">
@@ -122,242 +132,130 @@ button{border:0;cursor:pointer}
 </nav>
 
 <script type="module">
-
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL = 'https://erxdmhjzgdjnnsyujczt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_1SVGFOzs3oiTaN1e-xNmEg_AqsEds5t';
-
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let data = [];
 let activeCategory = '';
+let currentUser = null;
+let authMode = 'login';
 
-function setStatus(message){
-  document.getElementById('status').textContent = message;
+function setStatus(message){document.getElementById('status').textContent=message;}
+
+function openAuth(){
+ document.getElementById('authModal').style.display='flex';
+ document.getElementById('authMessage').textContent='';
 }
-
+function closeAuth(){document.getElementById('authModal').style.display='none';}
+function toggleAuthMode(){
+ authMode=authMode==='login'?'signup':'login';
+ document.getElementById('authTitle').textContent=authMode==='login'?'BÖLGEM'e giriş':'BÖLGEM'e kayıt';
+ document.getElementById('authSubmitBtn').textContent=authMode==='login'?'Giriş yap':'Kayıt ol';
+ document.getElementById('authModeBtn').textContent=authMode==='login'?'Yeni hesap oluştur':'Hesabım var, giriş yap';
+ document.getElementById('authNameWrap').style.display=authMode==='signup'?'block':'none';
+ document.getElementById('authNeighborhoodWrap').style.display=authMode==='signup'?'block':'none';
+ document.getElementById('authMessage').textContent='';
+}
+function updateAuthUi(user){
+ currentUser=user||null;
+ const badge=document.getElementById('userBadge'),open=document.getElementById('authOpenBtn'),out=document.getElementById('authOutBtn');
+ if(user){badge.textContent='👤 '+(user.email||'Üye');open.textContent='Hesabım';out.style.display='inline-block';}
+ else{badge.textContent='Üye girişi yapılmadı';open.textContent='Giriş / Kayıt';out.style.display='none';}
+}
+async function saveProfile(user,fullName,neighborhood){
+ if(!user||!fullName||!neighborhood)return;
+ const {error}=await supabase.from('profiles').upsert({id:user.id,full_name:fullName,neighborhood:neighborhood},{onConflict:'id'});
+ if(error)console.warn('Profil kaydı başarısız:',error.message);
+}
+async function submitAuth(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const name=document.getElementById('authName').value.trim();
+ const neighborhood=document.getElementById('authNeighborhood').value.trim();
+ const msg=document.getElementById('authMessage');
+ if(!email||!password){msg.textContent='E-posta ve şifre alanlarını doldur.';return;}
+ if(password.length<6){msg.textContent='Şifre en az 6 karakter olmalı.';return;}
+ if(authMode==='signup'&&(!name||!neighborhood)){msg.textContent='Kayıt için ad ve mahalle de gerekli.';return;}
+ msg.textContent='İşlem yapılıyor...';
+ if(authMode==='signup'){
+  const {data:authData,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,neighborhood}}});
+  if(error){msg.textContent='Kayıt başarısız: '+error.message;return;}
+  if(authData.session){
+   await saveProfile(authData.user,name,neighborhood);
+   updateAuthUi(authData.user);closeAuth();
+   setStatus('✅ Kayıt ve giriş başarılı.');
+  }else{
+   msg.textContent='Kayıt oluşturuldu. E-postana gelen doğrulama bağlantısını onayla, ardından giriş yap.';
+  }
+ }else{
+  const {data:authData,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error){msg.textContent='Giriş başarısız: '+error.message;return;}
+  updateAuthUi(authData.user);closeAuth();setStatus('👋 Giriş başarılı.');
+ }
+}
+async function logout(){
+ const {error}=await supabase.auth.signOut();
+ if(error){alert('Çıkış başarısız: '+error.message);return;}
+ updateAuthUi(null);setStatus('Hesaptan çıkış yapıldı.');
+}
 function render(){
-
-  let q = document.getElementById('search')
-    .value.toLocaleLowerCase('tr');
-
-  let filtered = data.filter(x =>
-    (!activeCategory || x.category === activeCategory) &&
-    (
-      (x.title || '').toLocaleLowerCase('tr').includes(q) ||
-      (x.description || '').toLocaleLowerCase('tr').includes(q) ||
-      (x.category || '').toLocaleLowerCase('tr').includes(q)
-    )
-  );
-
-  let box = document.getElementById('listings');
-  box.innerHTML = '';
-
-  if(filtered.length === 0){
-    box.innerHTML =
-      '<div class="empty">Henüz ilan yok. İlk ilanı sen ekle!</div>';
-    return;
-  }
-
-  filtered.forEach(x => {
-
-    let el = document.createElement('div');
-    el.className = 'listing';
-
-    let category = document.createElement('div');
-    category.className = 'small';
-    category.textContent = '📌 ' + x.category;
-
-    let title = document.createElement('h3');
-    title.textContent = x.title;
-
-    let desc = document.createElement('p');
-    desc.textContent = x.description || '';
-
-    el.append(category,title,desc);
-
-    if(x.price){
-      let price = document.createElement('div');
-      price.className = 'price';
-      price.textContent =
-        Number(x.price).toLocaleString('tr-TR') + ' TL';
-      el.append(price);
-    }
-
-    if(x.contact_phone){
-      let phone = document.createElement('p');
-      phone.textContent = '📞 ' + x.contact_phone;
-      el.append(phone);
-    }
-
-    let date = document.createElement('div');
-    date.className = 'small';
-    date.textContent = x.created_at
-      ? new Date(x.created_at).toLocaleDateString('tr-TR')
-      : '';
-
-    el.append(date);
-    box.append(el);
-  });
+ const q=document.getElementById('search').value.toLocaleLowerCase('tr');
+ const filtered=data.filter(x=>(!activeCategory||x.category===activeCategory)&&
+ ((x.title||'').toLocaleLowerCase('tr').includes(q)||(x.description||'').toLocaleLowerCase('tr').includes(q)||(x.category||'').toLocaleLowerCase('tr').includes(q)));
+ const box=document.getElementById('listings');box.innerHTML='';
+ if(filtered.length===0){box.innerHTML='<div class="empty">Henüz ilan yok. İlk ilanı sen ekle!</div>';return;}
+ filtered.forEach(x=>{
+  const el=document.createElement('div');el.className='listing';
+  const category=document.createElement('div');category.className='small';category.textContent='📌 '+x.category;
+  const title=document.createElement('h3');title.textContent=x.title;
+  const desc=document.createElement('p');desc.textContent=x.description||'';
+  el.append(category,title,desc);
+  if(x.price){const price=document.createElement('div');price.className='price';price.textContent=Number(x.price).toLocaleString('tr-TR')+' TL';el.append(price);}
+  if(x.contact_phone){const phone=document.createElement('p');phone.textContent='📞 '+x.contact_phone;el.append(phone);}
+  const date=document.createElement('div');date.className='small';date.textContent=x.created_at?new Date(x.created_at).toLocaleDateString('tr-TR'):'';
+  el.append(date);box.append(el);
+ });
 }
-
 async function loadListings(){
-
-  setStatus('☁️ Ortak ilanlar yükleniyor...');
-
-  const { data: listings, error } = await supabase
-    .from('listings')
-    .select('*')
-    .order('created_at', { ascending:false });
-
-  if(error){
-    console.error(error);
-    setStatus('⚠️ İlanlar yüklenemedi: ' + error.message);
-    return;
-  }
-
-  data = listings || [];
-
-  const oldListings = JSON.parse(
-    localStorage.getItem('gebzeListings') || '[]'
-  );
-
-  if(oldListings.length > 0){
-
-    setStatus('📦 Eski ilanlar buluta aktarılıyor...');
-
-    const transfer = oldListings.map(x => ({
-      category: x.category || 'İkinci El',
-      title: x.title,
-      description: x.description || '',
-      price: x.price ? Number(x.price) : null,
-      contact_phone: x.phone || null
-    }));
-
-    const { error: transferError } = await supabase
-      .from('listings')
-      .insert(transfer);
-
-    if(!transferError){
-
-      localStorage.removeItem('gebzeListings');
-
-      const { data: updatedListings, error: reloadError } = await supabase
-        .from('listings')
-        .select('*')
-        .order('created_at', { ascending:false });
-
-      if(!reloadError){
-        data = updatedListings || [];
-      }
-
-      setStatus('✅ Eski ilanlar da ortak sisteme aktarıldı.');
-
-    } else {
-
-      console.error(transferError);
-      setStatus('⚠️ Eski ilan aktarımı başarısız: ' + transferError.message);
-    }
-
-  } else {
-
-    setStatus('☁️ Ortak ilan sistemi aktif. ' + data.length + ' ilan bulundu.');
-  }
-
-  render();
+ setStatus('☁️ Ortak ilanlar yükleniyor...');
+ const {data:listings,error}=await supabase.from('listings').select('*').order('created_at',{ascending:false});
+ if(error){console.error(error);setStatus('⚠️ İlanlar yüklenemedi: '+error.message);return;}
+ data=listings||[];
+ // Eski local ilanlar artık otomatik buluta aktarılmıyor; giriş ve sahiplik olmadan transfer RLS tarafından reddedilir.
+ setStatus('☁️ Ortak ilan sistemi aktif. '+data.length+' ilan bulundu.');
+ render();
 }
-
 async function addListing(){
-
-  let title = document.getElementById('title').value.trim();
-  let description = document.getElementById('description').value.trim();
-  let category = document.getElementById('category').value;
-  let price = document.getElementById('price').value;
-  let phone = document.getElementById('phone').value.trim();
-
-  if(!title || !description){
-    alert('Başlık ve açıklama gerekli.');
-    return;
-  }
-
-  setStatus('⏳ İlan buluta gönderiliyor...');
-
-  const newListing = {
-    title,
-    description,
-    category,
-    price: price ? Number(price) : null,
-    contact_phone: phone || null
-  };
-
-  const { error } = await supabase
-    .from('listings')
-    .insert([newListing]);
-
-  if(error){
-    console.error(error);
-    setStatus('❌ İlan kaydedilemedi: ' + error.message);
-    alert('İlan kaydedilemedi. İnternet bağlantısını kontrol et.');
-    return;
-  }
-
-  document.getElementById('title').value = '';
-  document.getElementById('description').value = '';
-  document.getElementById('price').value = '';
-  document.getElementById('phone').value = '';
-
-  closeForm();
-
-  activeCategory = '';
-  document.getElementById('listTitle').textContent = 'Son ilanlar';
-
-  await loadListings();
-
-  alert('✅ İlan internet üzerindeki ortak sisteme yayınlandı!');
+ if(!currentUser){alert('İlan yayınlamak için önce giriş yapmalısın.');openAuth();return;}
+ const title=document.getElementById('title').value.trim();
+ const description=document.getElementById('description').value.trim();
+ const category=document.getElementById('category').value;
+ const price=document.getElementById('price').value;
+ const phone=document.getElementById('phone').value.trim();
+ if(!title||!description){alert('Başlık ve açıklama gerekli.');return;}
+ setStatus('⏳ İlan buluta gönderiliyor...');
+ const newListing={owner_id:currentUser.id,title,description,category,price:price?Number(price):null,contact_phone:phone||null};
+ const {error}=await supabase.from('listings').insert([newListing]);
+ if(error){console.error(error);setStatus('❌ İlan kaydedilemedi: '+error.message);alert('İlan kaydedilemedi: '+error.message);return;}
+ document.getElementById('title').value='';document.getElementById('description').value='';document.getElementById('price').value='';document.getElementById('phone').value='';
+ closeForm();activeCategory='';document.getElementById('listTitle').textContent='Son ilanlar';await loadListings();
+ alert('✅ İlan ortak sisteme yayınlandı!');
 }
-
 function openForm(){
-  document.getElementById('formArea').style.display = 'block';
-  document.getElementById('formArea').scrollIntoView({behavior:'smooth'});
+ if(!currentUser){alert('İlan paylaşmak için önce giriş yapmalısın.');openAuth();return;}
+ document.getElementById('formArea').style.display='block';document.getElementById('formArea').scrollIntoView({behavior:'smooth'});
 }
+function closeForm(){document.getElementById('formArea').style.display='none';}
+function filterCategory(c){activeCategory=c;document.getElementById('listTitle').textContent=c;render();document.getElementById('listTitle').scrollIntoView({behavior:'smooth'});}
+function showAll(){activeCategory='';document.getElementById('listTitle').textContent='Tüm ilanlar';render();}
+function showHome(){activeCategory='';document.getElementById('search').value='';document.getElementById('listTitle').textContent='Son ilanlar';render();window.scrollTo({top:0,behavior:'smooth'});}
+window.render=render;window.addListing=addListing;window.openForm=openForm;window.closeForm=closeForm;window.filterCategory=filterCategory;window.showAll=showAll;window.showHome=showHome;window.openAuth=openAuth;window.closeAuth=closeAuth;window.toggleAuthMode=toggleAuthMode;window.submitAuth=submitAuth;window.logout=logout;
 
-function closeForm(){
-  document.getElementById('formArea').style.display = 'none';
-}
-
-function filterCategory(c){
-  activeCategory = c;
-  document.getElementById('listTitle').textContent = c;
-  render();
-  document.getElementById('listTitle').scrollIntoView({behavior:'smooth'});
-}
-
-function showAll(){
-  activeCategory = '';
-  document.getElementById('listTitle').textContent = 'Tüm ilanlar';
-  render();
-}
-
-function showHome(){
-  activeCategory = '';
-  document.getElementById('search').value = '';
-  document.getElementById('listTitle').textContent = 'Son ilanlar';
-  render();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-window.render = render;
-window.addListing = addListing;
-window.openForm = openForm;
-window.closeForm = closeForm;
-window.filterCategory = filterCategory;
-window.showAll = showAll;
-window.showHome = showHome;
-
+supabase.auth.getSession().then(({data:sessionData})=>updateAuthUi(sessionData.session?.user||null));
+supabase.auth.onAuthStateChange((_event,session)=>updateAuthUi(session?.user||null));
 loadListings();
-
 </script>
 </body>
 </html>
